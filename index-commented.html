@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+    <title>Little Quiz Club · Mystic Night Sky</title>
+    <style>
+    /* ==========================================================================
+       THEME PALETTE & CUSTOM PROPERTIES
+       #111827 - Deep Night Sky Background
+       #6d28d9 - Deep Purple Hills & Accents
+       #a78bfa - Soft Lavender Glow & Highlights
+       #ffb703 - Golden Moon & Star Accents
+       #ff7a18 - Warm Orange Cabin Window & Chimney Glow
+       ========================================================================== */
+    :root {
+      --bg-sky: #111827;
+      --purple-deep: #6d28d9;
+      --lavender-glow: #a78bfa;
+      --gold-moon: #ffb703;
+      --orange-warm: #ff7a18;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-sky);
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    /* Atmospheric Night Sky Gradient */
+    .sky-canvas {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255, 183, 3, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 25% 35%, rgba(109, 40, 217, 0.28) 0%, transparent 55%),
+        radial-gradient(circle at 65% 75%, rgba(167, 139, 250, 0.16) 0%, transparent 50%),
+        linear-gradient(180deg, #0b101b 0%, #111827 48%, #1e1638 82%, #2b1954 100%);
+      overflow: hidden;
+    }
+
+    /* Subtle Aurora / Nebula Shimmer */
+    .nebula-haze {
+      position: absolute;
+      inset: -10%;
+      background:
+        radial-gradient(ellipse at 30% 25%, rgba(167, 139, 250, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 60%, rgba(109, 40, 217, 0.14) 0%, transparent 55%);
+      filter: blur(30px);
+      animation: nebulaDrift 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes nebulaDrift {
+      0% { transform: translate(-2%, -1%) scale(1); }
+      100% { transform: translate(2%, 2%) scale(1.06); }
+    }
+
+    /* ==========================================================================
+       2. GEMINI-SHAPED TWINKLING STARS
+       ========================================================================== */
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .gemini-star {
+      position: absolute;
+      transform-origin: center center;
+      animation: geminiTwinkle var(--duration, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform, opacity;
+    }
+
+    @keyframes geminiTwinkle {
+      0%, 100% {
+        opacity: var(--min-opacity, 0.25);
+        transform: scale(0.72) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.18) rotate(8deg);
+      }
+    }
+
+    /* ==========================================================================
+       3. INTERACTIVE GLOWING MOON (#ffb703)
+       ========================================================================== */
+    .moon-wrapper {
+      position: absolute;
+      top: clamp(24px, 9dvh, 110px);
+      right: clamp(20px, 12vw, 180px);
+      width: clamp(72px, 12vw, 136px);
+      height: clamp(72px, 12vw, 136px);
+      z-index: 5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      touch-action: manipulation;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), top 0.4s ease, right 0.4s ease;
+    }
+
+    /* Ambient Outer Halo */
+    .moon-halo {
+      position: absolute;
+      inset: -35%;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 183, 3, 0.42) 0%,
+        rgba(255, 122, 24, 0.16) 42%,
+        rgba(167, 139, 250, 0.08) 65%,
+        transparent 75%
+      );
+      filter: blur(10px);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    /* Secondary Inner Corona */
+    .moon-corona {
+      position: absolute;
+      inset: -12%;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 183, 3, 0.55) 25%,
+        rgba(255, 183, 3, 0.1) 68%,
+        transparent 75%
+      );
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    /* Hover, Focus & Touch Active Glow Expansion */
+    .moon-wrapper:hover,
+    .moon-wrapper:focus-visible,
+    .moon-wrapper.is-glowing {
+      transform: scale(1.06);
+      outline: none;
+    }
+
+    .moon-wrapper:hover .moon-halo,
+    .moon-wrapper:focus-visible .moon-halo,
+    .moon-wrapper.is-glowing .moon-halo {
+      inset: -75%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 183, 3, 0.68) 0%,
+        rgba(255, 122, 24, 0.28) 38%,
+        rgba(167, 139, 250, 0.16) 62%,
+        transparent 76%
+      );
+      filter: blur(16px);
+    }
+
+    .moon-wrapper:hover .moon-corona,
+    .moon-wrapper:focus-visible .moon-corona,
+    .moon-wrapper.is-glowing .moon-corona {
+      inset: -28%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 183, 3, 0.85) 30%,
+        rgba(255, 183, 3, 0.25) 68%,
+        transparent 78%
+      );
+    }
+
+    .moon-wrapper:hover .moon-svg,
+    .moon-wrapper:focus-visible .moon-svg,
+    .moon-wrapper.is-glowing .moon-svg {
+      filter: drop-shadow(0 0 36px rgba(255, 183, 3, 1))
+              drop-shadow(0 0 65px rgba(255, 122, 24, 0.65));
+    }
+
+    /* ==========================================================================
+       4. FOREGROUND LANDSCAPE, CABIN, WINDOWS & SMOKE
+       ========================================================================== */
+    .landscape-layer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: clamp(230px, 52dvh, 540px);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .landscape-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Warm Orange Cabin Window Flicker (#ff7a18) */
+    .cabin-window {
+      fill: var(--orange-warm);
+      animation: windowFlicker 4.5s ease-in-out infinite alternate;
+    }
+
+    .cabin-window-alt {
+      fill: var(--orange-warm);
+      animation: windowFlicker 3.8s ease-in-out infinite alternate-reverse;
+    }
+
+    .window-spill {
+      animation: spillPulse 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes windowFlicker {
+      0%, 100% {
+        fill: #ff7a18;
+        filter: drop-shadow(0 0 8px rgba(255, 122, 24, 0.9));
+      }
+      35% {
+        fill: #ff9233;
+        filter: drop-shadow(0 0 13px rgba(255, 183, 3, 0.95));
+      }
+      70% {
+        fill: #f96d08;
+        filter: drop-shadow(0 0 6px rgba(255, 122, 24, 0.75));
+      }
+    }
+
+    @keyframes spillPulse {
+      0%, 100% { opacity: 0.34; }
+      50% { opacity: 0.52; }
+    }
+
+    /* Rising Chimney Smoke Wisps */
+    .smoke-puff {
+      fill: var(--lavender-glow);
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: riseSmoke 7s ease-out infinite;
+    }
+
+    .smoke-puff:nth-child(2) { animation-delay: 1.4s; }
+    .smoke-puff:nth-child(3) { animation-delay: 2.8s; }
+    .smoke-puff:nth-child(4) { animation-delay: 4.2s; }
+    .smoke-puff:nth-child(5) { animation-delay: 5.6s; }
+
+    @keyframes riseSmoke {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 0px) scale(0.35);
+      }
+      18% {
+        opacity: 0.42;
+      }
+      55% {
+        opacity: 0.24;
+        transform: translate(18px, -48px) scale(1.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(42px, -105px) scale(2.05);
+      }
+    }
+
+    /* Firefly / Warm Ambient Motes near Hills */
+    .firefly {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--gold-moon);
+      box-shadow: 0 0 8px 2px rgba(255, 183, 3, 0.85), 0 0 14px 4px rgba(255, 122, 24, 0.5);
+      z-index: 7;
+      pointer-events: none;
+      animation: fireflyFloat var(--ff-dur, 9s) ease-in-out infinite;
+      animation-delay: var(--ff-delay, 0s);
+    }
+
+    @keyframes fireflyFloat {
+      0%, 100% {
+        transform: translate(0, 0) scale(0.8);
+        opacity: 0.15;
+      }
+      25% {
+        transform: translate(18px, -22px) scale(1.2);
+        opacity: 0.95;
+      }
+      50% {
+        transform: translate(-12px, -38px) scale(0.9);
+        opacity: 0.4;
+      }
+      75% {
+        transform: translate(24px, -14px) scale(1.15);
+        opacity: 0.9;
+      }
+    }
+
+    /* ==========================================================================
+       5. DRIFTING PEACOCK FEATHER ANIMATION
+       ========================================================================== */
+    .feather-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .peacock-feather-container {
+      position: absolute;
+      top: -160px;
+      left: var(--start-x, 15vw);
+      width: clamp(54px, 8vw, 96px);
+      will-change: transform, opacity;
+      animation: featherGlide var(--glide-dur, 20s) cubic-bezier(0.37, 0, 0.63, 1) forwards;
+    }
+
+    .peacock-feather-sway {
+      width: 100%;
+      height: auto;
+      transform-origin: 50% 15%;
+      filter: drop-shadow(0 8px 18px rgba(109, 40, 217, 0.45));
+      animation: featherPendulum 4.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes featherGlide {
+      0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
+      }
+      8% {
+        opacity: 0.96;
+      }
+      88% {
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 38vw), 125dvh, 0);
+        opacity: 0;
+      }
+    }
+    /* Subtle Interactive Controls Pill (Respects Mobile Safe Areas) */
+    .hud-pill {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      right: max(16px, env(safe-area-inset-right, 16px));
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(17, 24, 39, 0.68);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (Mobile Portrait & Short Landscape Viewports)
+       ========================================================================== */
+    @media (max-width: 600px) {
+      .moon-wrapper {
+        top: max(22px, 6.5dvh);
+        right: 7vw;
+        width: clamp(74px, 21vw, 96px);
+        height: clamp(74px, 21vw, 96px);
+      }
+
+      .landscape-layer {
+        height: clamp(240px, 46dvh, 380px);
+      }
+
+      .peacock-feather-container {
+        width: clamp(52px, 14vw, 68px);
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .moon-wrapper {
+        top: 14px;
+        right: 6vw;
+        width: 64px;
+        height: 64px;
+      }
+
+      .landscape-layer {
+        height: 58dvh;
+        min-height: 175px;
+      }
+
+      .peacock-feather-container {
+        width: 52px;
+      }
+
+      .hud-pill {
+        bottom: max(10px, env(safe-area-inset-bottom, 10px));
+        right: max(12px, env(safe-area-inset-right, 12px));
+        padding: 0.35rem 0.7rem;
+      }
+    }
+  
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap");
+
+      :root {
+        --ink: #25273a;
+        --muted: #77798a;
+        --purple: #7768e8;
+        --purple-dark: #5f50d0;
+        --paper: #fff;
+        --green: #2da878;
+        --red: #e36b72;
+        --line: #eeedf4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f7f6f2;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+        overflow-x: hidden;
+      }
+      button {
+        font: inherit;
+      }
+      .app {
+        width: min(100%, 1040px);
+        min-height: 640px;
+        background: var(--paper);
+        border: 1px solid #efeee9;
+        border-radius: 28px;
+        box-shadow: 0 22px 80px #34334c12;
+        overflow: hidden;
+        position: relative;
+      }
+      .topbar {
+        height: 76px;
+        padding: 0 42px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        font-family: Nunito, sans-serif;
+        font-weight: 900;
+        font-size: 18px;
+        letter-spacing: -0.4px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark {
+        height: 34px;
+        width: 34px;
+        border-radius: 12px;
+        background: #f0edff;
+        color: var(--purple);
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+      }
+      .top-right {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .sound-btn {
+        height: 38px;
+        width: 38px;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .sound-btn:hover {
+        background: #f7f5ff;
+      }
+      .sound-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+      }
+      .intro {
+        min-height: 564px;
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        align-items: center;
+        padding: 54px 68px;
+        gap: 24px;
+      }
+      .eyebrow {
+        color: var(--purple);
+        text-transform: uppercase;
+        font-weight: 800;
+        letter-spacing: 1.65px;
+        font-size: 11px;
+      }
+      .intro h1 {
+        font-family: Nunito, sans-serif;
+        font-size: clamp(42px, 5vw, 60px);
+        line-height: 1.06;
+        letter-spacing: -2.5px;
+        margin: 16px 0;
+      }
+      .intro h1 span {
+        color: var(--purple);
+      }
+      .intro p {
+        font-size: 16px;
+        line-height: 1.75;
+        color: var(--muted);
+        max-width: 410px;
+      }
+      .feature-row {
+        display: flex;
+        gap: 10px;
+        margin: 26px 0 30px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 9px 13px;
+        background: #f7f6fb;
+        border-radius: 99px;
+        color: #626377;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .primary {
+        border: 0;
+        color: white;
+        background: var(--purple);
+        font-weight: 800;
+        padding: 15px 23px;
+        border-radius: 14px;
+        cursor: pointer;
+        box-shadow: 0 8px 18px #7768e833;
+        transition:
+          transform 0.18s,
+          background 0.18s;
+      }
+      .primary:hover {
+        background: var(--purple-dark);
+        transform: translateY(-2px);
+      }
+      .intro-art {
+        height: 390px;
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .orb {
+        position: absolute;
+        width: 290px;
+        height: 290px;
+        border-radius: 50%;
+        background: #f2efff;
+      }
+      .avatar-wrap {
+        position: relative;
+        animation: bob 3s ease-in-out infinite;
+        z-index: 1;
+      }
+      .avatar {
+        width: 210px;
+        height: 210px;
+        border-radius: 0;
+        display: grid;
+        place-items: center;
+        overflow: visible;
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+      }
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 0;
+      }
+      .avatar-emoji {
+        font-size: 112px;
+        line-height: 1;
+      }
+      .cloud {
+        position: absolute;
+        top: 34px;
+        right: -55px;
+        background: white;
+        border: 1px solid #efedf5;
+        border-radius: 20px;
+        padding: 13px 16px;
+        font-weight: 800;
+        font-size: 14px;
+        box-shadow: 0 9px 28px #37334a12;
+        white-space: nowrap;
+      }
+      .cloud:after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        bottom: -7px;
+        width: 13px;
+        height: 13px;
+        background: white;
+        border-right: 1px solid #efedf5;
+        border-bottom: 1px solid #efedf5;
+        transform: rotate(45deg);
+      }
+      .spark {
+        position: absolute;
+        color: #f3bb53;
+        font-size: 25px;
+      }
+      .spark.one {
+        top: 72px;
+        left: 54px;
+      }
+      .spark.two {
+        right: 38px;
+        bottom: 76px;
+        color: #a899f7;
+        font-size: 20px;
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1deg);
+        }
+      }
+      .quiz {
+        padding: 34px 52px 42px;
+        min-height: 564px;
+      }
+      .quiz-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .progress-label {
+        font-weight: 800;
+        font-size: 13px;
+        color: #6d6e7d;
+      }
+      .progress-track {
+        height: 7px;
+        background: #f0eff5;
+        border-radius: 99px;
+        margin: 13px 0 30px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--purple);
+        border-radius: 99px;
+        transition: width 0.3s;
+      }
+      .quiz-layout {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 36px;
+        align-items: start;
+      }
+      .side-avatar {
+        padding-top: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .side-avatar .avatar {
+        width: 132px;
+        height: 132px;
+        border-width: 5px;
+      }
+      .side-avatar .avatar-emoji {
+        font-size: 72px;
+      }
+      .side-avatar .cloud {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-top: 15px;
+        font-size: 12px;
+        padding: 10px 13px;
+      }
+      .side-avatar .cloud:after {
+        top: -7px;
+        bottom: auto;
+        transform: rotate(225deg);
+        left: calc(50% - 6px);
+      }
+      .timer {
+        margin-top: 20px;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 5px solid #f0eff7;
+        display: grid;
+        place-items: center;
+        font-family: Nunito, sans-serif;
+        font-weight: 900;
+        font-size: 24px;
+        color: var(--purple);
+        position: relative;
+      }
+      .timer.low {
+        color: var(--red);
+        border-color: #fde7e8;
+      }
+      .timer-caption {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 7px;
+        font-weight: 700;
+      }
+      .question-panel {
+        padding: 4px 0;
+      }
+      .question-panel h2 {
+        font-family: Nunito, sans-serif;
+        font-size: 27px;
+        line-height: 1.32;
+        letter-spacing: -0.55px;
+        margin: 0 0 23px;
+      }
+      .answers {
+        display: grid;
+        gap: 11px;
+      }
+      .answer {
+        width: 100%;
+        text-align: left;
+        padding: 15px 17px;
+        background: #fff;
+        border: 1px solid #e8e7ef;
+        border-radius: 13px;
+        cursor: pointer;
+        color: #4a4b5b;
+        font-weight: 600;
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        transition: all 0.15s;
+      }
+      .answer:hover:not(:disabled) {
+        border-color: #b6aff7;
+        background: #fbfaff;
+        transform: translateX(2px);
+      }
+      .answer .letter {
+        width: 27px;
+        height: 27px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: #f4f3f8;
+        color: #858595;
+        font-size: 12px;
+        font-weight: 800;
+        flex: none;
+      }
+      .answer.correct {
+        background: #eaf8f1;
+        border-color: #73c9a3;
+        color: #237b57;
+      }
+      .answer.correct .letter {
+        background: #2da878;
+        color: white;
+      }
+      .answer.incorrect {
+        background: #fff0f0;
+        border-color: #efa1a5;
+        color: #bd454d;
+      }
+      .answer.incorrect .letter {
+        background: #e36b72;
+        color: white;
+      }
+      .answer:disabled {
+        cursor: default;
+      }
+      .feedback {
+        min-height: 24px;
+        margin-top: 14px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .feedback.good {
+        color: var(--green);
+      }
+      .feedback.bad {
+        color: var(--red);
+      }
+      .next-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+      }
+      .next-btn {
+        padding: 12px 19px;
+        border-radius: 12px;
+      }
+      .next-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .result {
+        min-height: 564px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 50px;
+      }
+      .result-card {
+        max-width: 500px;
+      }
+      .result-icon {
+        height: 94px;
+        width: 94px;
+        margin: 0 auto 22px;
+        border-radius: 30px;
+        background: #f2efff;
+        display: grid;
+        place-items: center;
+        font-size: 47px;
+      }
+      .result h2 {
+        font-family: Nunito, sans-serif;
+        font-size: 42px;
+        letter-spacing: -1.5px;
+        margin: 0 0 10px;
+      }
+      .result p {
+        color: var(--muted);
+        line-height: 1.7;
+        margin: 0 auto 20px;
+      }
+      .score {
+        font-family: Nunito, sans-serif;
+        font-size: 56px;
+        color: var(--purple);
+        font-weight: 900;
+        margin: 14px 0 24px;
+      }
+      .score small {
+        font-size: 18px;
+        color: #9998a7;
+      }
+      .result-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .secondary {
+        padding: 14px 20px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: white;
+        color: #696a7a;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+        padding: 13px;
+        color: #a1a0ad;
+        font-size: 10px;
+        letter-spacing: 0.2px;
+      }
+      @media (max-width: 700px) {
+        body {
+          padding: 12px;
+        }
+        .app {
+          min-height: calc(100vh - 24px);
+          border-radius: 22px;
+        }
+        .topbar {
+          padding: 0 20px;
+          height: 66px;
+        }
+        .sound-label {
+          display: none;
+        }
+        .intro {
+          padding: 35px 25px;
+          grid-template-columns: 1fr;
+          gap: 0;
+          text-align: center;
+        }
+        .intro p {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .feature-row {
+          justify-content: center;
+        }
+        .intro-art {
+          height: 240px;
+          grid-row: 1;
+        }
+        .orb {
+          width: 195px;
+          height: 195px;
+        }
+        .intro-art .avatar {
+          width: 148px;
+          height: 148px;
+        }
+        .intro-art .avatar-emoji {
+          font-size: 80px;
+        }
+        .intro-art .cloud {
+          font-size: 11px;
+          right: -64px;
+          top: 20px;
+        }
+        .spark.one {
+          left: 10px;
+          top: 36px;
+        }
+        .spark.two {
+          right: 5px;
+          bottom: 42px;
+        }
+        .quiz {
+          padding: 25px 20px 42px;
+        }
+        .quiz-layout {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .side-avatar {
+          display: grid;
+          grid-template-columns: 62px 1fr 57px;
+          align-items: center;
+          gap: 10px;
+          padding: 0;
+        }
+        .side-avatar .avatar {
+          width: 62px;
+          height: 62px;
+          border-width: 3px;
+        }
+        .side-avatar .avatar-emoji {
+          font-size: 36px;
+        }
+        .side-avatar .cloud {
+          margin: 0;
+          justify-self: start;
+        }
+        .timer {
+          margin: 0;
+          width: 54px;
+          height: 54px;
+          border-width: 4px;
+          font-size: 19px;
+        }
+        .timer-caption {
+          display: none;
+        }
+        .question-panel h2 {
+          font-size: 23px;
+          margin-bottom: 17px;
+        }
+        .answer {
+          padding: 12px;
+        }
+        .progress-track {
+          margin-bottom: 20px;
+        }
+        .result {
+          min-height: calc(100vh - 110px);
+          padding: 28px;
+        }
+        .footer {
+          position: static;
+        }
+      }
+
+      /* Integration overrides: full-screen source scene with the quiz layered over it. */
+      html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 0; overflow: hidden; background: #111827; }
+      body { display: block; color: #fff5df; font-family: "Inter", sans-serif; }
+      .sky-canvas { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; width: 100%; height: 100vh; height: 100dvh; min-height: 100dvh; }
+      .app { z-index: 10; width: 100%; min-height: 100dvh; border: 0; border-radius: 0; background: transparent; color: #fff5df; box-shadow: none; backdrop-filter: none; overflow: visible; }
+      .topbar { border-color: #a78bfa33; background: transparent; }
+      .brand { color: #fff5df; font-family: "Inter", sans-serif; }
+      .brand-mark { color: #111827; background: #ffb703; }
+      .sound-btn { color: #ffb703; border-color: #a78bfa77; background: #6d28d944; }
+      .sound-label, .intro p, .progress-label, .timer-caption { color: #c7c9d6; }
+      .eyebrow { color: #ffb703; }
+      .intro h1, .question-panel h2, .result h2 { color: #fff5df; }
+      .intro h1 span { color: #ff7a18; }
+      .pill { color: #eee7ff; background: #6d28d944; }
+      .avatar { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+      .avatar img { object-fit: contain; border-radius: 0; }
+      .cloud { color: #fff5df; border-color: #a78bfa77; background: #192238; }
+      .cloud:after { border-color: #a78bfa77; background: #192238; }
+      .orb { background: radial-gradient(circle, #6d28d944, #6d28d900 72%); }
+      .spark { color: #ffb703; }.spark.two { color: #a78bfa; }
+      .progress-track { background: #a78bfa33; }
+      .progress-fill { background: linear-gradient(90deg, #6d28d9, #a78bfa, #ff7a18, #ffb703); }
+      .answer { color: #f3efff; border-color: #a78bfa66; background: rgba(17,24,39,.42); backdrop-filter: blur(2px); }
+      .answer:hover:not(:disabled) { border-color: #ffb703; background: #392b54; }
+      .answer .letter { color: #ffb703; background: #6d28d966; }
+      .answer.correct { color: #d8ffea; border-color: #65d6a5; background: #15523ec9; }
+      .answer.correct .letter { color: #111827; background: #65d6a5; }
+      .answer.incorrect { color: #ffe1e3; border-color: #ff777f; background: #692a3ac9; }
+      .answer.incorrect .letter { color: #111827; background: #ff777f; }
+      .feedback.good { color: #65d6a5; }.feedback.bad { color: #ff9ca2; }
+      .primary { color: #111827; background: #ffb703; box-shadow: 0 6px 22px #ffb7033b; }
+      .primary:hover { color: #111827; background: #ff7a18; }
+      .primary:disabled { opacity: .48; }
+      .secondary { color: #fff5df; border-color: #a78bfa66; background: #6d28d944; }
+      .score { color: #ff7a18; }.score small { color: #ffb703; }
+      .result-icon { color: #ffb703; border-color: #ffb70377; background: #6d28d944; }
+      .footer { color: #fff5dfaa; }
+      .feather-instruction { color: #ffda78 !important; font-size: 13px !important; }
+      .feather-layer { z-index: 12; pointer-events: none; }
+      .peacock-feather-container { z-index: 13; pointer-events: auto; cursor: pointer; }
+      .hud-pill { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 14px; border-radius: 999px; color: #e5e7eb; font-size: 12px; }
+      .hud-label { color: #c4b5fd; }
+      .hud-button { min-height: 36px; padding: 7px 14px; border: 0; border-radius: 999px; color: #ffb703; background: #6d28d9; cursor: pointer; }
+      .hud-button:hover { background: #5520ae; }
+      @media (max-width: 700px) {
+        body { padding: 0; }
+        .app { width: 100%; min-height: 100dvh; border-radius: 0; }
+        .intro { min-height: 0; padding: 28px 20px; }
+        .intro-art { height: 230px; }
+        .intro-art .avatar { width: 148px; height: 148px; }
+        .intro-art .avatar-emoji { font-size: 80px; }
+        .quiz { min-height: 0; padding: 24px 18px 36px; }
+        .quiz-layout { grid-template-columns: 1fr; gap: 18px; }
+        .result { min-height: 0; padding: 50px 24px; }
+        .hud-label { display: none; }.hud-pill { padding: 5px; }
+      }
+    </style>
+  </head>
+  <body>
+  <main class="sky-canvas" id="skyCanvas" aria-label="Interactive starry night scene with Gemini stars, glowing moon, hillside cabin, and floating peacock feathers">
+    <!-- Subtle Atmospheric Nebula -->
+    <div class="nebula-haze"></div>
+
+    <!-- 2. Gemini-Shaped Twinkling Stars Layer -->
+    <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
+    <!-- 3. Interactive Golden Moon (#ffb703) -->
+    <div
+      class="moon-wrapper"
+      id="moonInteractive"
+      role="button"
+      tabindex="0"
+      aria-label="Glowing golden moon - hover to brighten"
+      title="Hover to brighten the golden moon"
+    >
+      <div class="moon-halo"></div>
+      <div class="moon-corona"></div>
+      <svg class="moon-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="moonSurfaceGrad" cx="35%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#ffd15c" />
+            <stop offset="55%" stop-color="#ffb703" />
+            <stop offset="100%" stop-color="#e09600" />
+          </radialGradient>
+          <mask id="crescentMask">
+            <rect width="120" height="120" fill="white" />
+            <!-- Soft crescent cutout for a poetic silhouette while keeping rich golden body -->
+            <circle cx="84" cy="40" r="36" fill="black" />
+          </mask>
+        </defs>
+        <!-- Subtle full-disc ghost glow so the whole orb feels luminous -->
+        <circle cx="60" cy="60" r="46" fill="#ffb703" fill-opacity="0.14" />
+        <!-- Main Crescent Moon -->
+        <circle cx="60" cy="60" r="46" fill="url(#moonSurfaceGrad)" mask="url(#crescentMask)" />
+        <!-- Delicate Lunar Crater Details inside Crescent -->
+        <g mask="url(#crescentMask)" opacity="0.22" fill="#b87400">
+          <circle cx="34" cy="48" r="5.5" />
+          <circle cx="28" cy="68" r="3.5" />
+          <circle cx="44" cy="84" r="6.5" />
+          <circle cx="58" cy="95" r="4" />
+          <circle cx="41" cy="30" r="3" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 5. Floating Peacock Feather Layer -->
+    <div class="feather-layer" id="featherLayer" aria-hidden="true"></div>
+
+    <!-- Ambient Fireflies Layer -->
+    <div id="firefliesLayer" aria-hidden="true"></div>
+
+    <!-- 4. Layered Hills, Pine Silhouettes & Cozy Cabin with Smoke -->
+    <div class="landscape-layer" aria-hidden="true">
+      <svg
+        class="landscape-svg"
+        id="landscapeSvg"
+        viewBox="0 0 1440 520"
+        preserveAspectRatio="xMidYMax slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <!-- Distant Hill Gradient (#6d28d9 -> #111827) -->
+          <linearGradient id="farHillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.65" />
+            <stop offset="45%" stop-color="#3b1d7a" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#111827" />
+          </linearGradient>
+
+          <!-- Midground Hill Gradient -->
+          <linearGradient id="midHillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4c1d95" />
+            <stop offset="38%" stop-color="#231742" />
+            <stop offset="100%" stop-color="#111827" />
+          </linearGradient>
+
+          <!-- Foreground Hill Gradient -->
+          <linearGradient id="frontHillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1d1633" />
+            <stop offset="30%" stop-color="#111827" />
+            <stop offset="100%" stop-color="#090d16" />
+          </linearGradient>
+
+          <!-- Warm Orange Ground Spill from Cabin Windows -->
+          <radialGradient id="windowGroundGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff7a18" stop-opacity="0.7" />
+            <stop offset="55%" stop-color="#ffb703" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#ff7a18" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Lavender Rim Highlight on Distant Ridge -->
+          <linearGradient id="ridgeHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.05" />
+            <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#ffb703" stop-opacity="0.3" />
+          </linearGradient>
+        </defs>
+
+        <!-- Layer 1: Distant Rolling Purple Mountain/Hill -->
+        <path
+          d="M0,260 C210,175 410,295 660,220 C910,145 1160,245 1440,180 L1440,520 L0,520 Z"
+          fill="url(#farHillGrad)"
+        />
+        <path
+          d="M0,260 C210,175 410,295 660,220 C910,145 1160,245 1440,180"
+          fill="none"
+          stroke="url(#ridgeHighlight)"
+          stroke-width="2"
+        />
+
+        <!-- Layer 2: Midground Rolling Hill -->
+        <path
+          d="M0,330 C280,255 540,360 850,275 C1110,205 1290,275 1440,255 L1440,520 L0,520 Z"
+          fill="url(#midHillGrad)"
+        />
+
+        <!-- Distant Pine Tree Silhouettes on Midground Ridge -->
+        <g fill="#191330">
+          <!-- Left cluster -->
+          <polygon points="150,305 162,262 174,305" />
+          <polygon points="153,286 162,250 171,286" />
+          <polygon points="175,308 185,274 195,308" />
+          <polygon points="132,310 141,280 150,310" />
+          <!-- Right cluster -->
+          <polygon points="1160,248 1173,200 1186,248" />
+          <polygon points="1163,228 1173,186 1183,228" />
+          <polygon points="1192,246 1202,210 1212,246" />
+          <polygon points="1220,250 1232,204 1244,250" />
+          <polygon points="1250,252 1259,222 1268,252" />
+        </g>
+
+        <!-- Layer 3: Foreground Hill hosting the Cozy Cabin -->
+        <path
+          d="M0,395 C230,340 420,318 620,342 C860,372 1140,425 1440,365 L1440,520 L0,520 Z"
+          fill="url(#frontHillGrad)"
+        />
+        <!-- Subtle Lavender/Purple Rim Light along the Cabin Hill Crest -->
+        <path
+          d="M180,352 C340,324 490,324 630,343"
+          fill="none"
+          stroke="#a78bfa"
+          stroke-opacity="0.32"
+          stroke-width="2"
+        />
+
+        <!-- ====================================================================
+             COZY HILLSIDE CABIN / HUT GROUP (Positioned around x=410, y=275)
+             ==================================================================== -->
+        <g id="cozyCabin" transform="translate(380, 262)">
+          <!-- Warm Ambient Light Spill onto the Grass in front of Cabin -->
+          <ellipse cx="62" cy="82" rx="85" ry="18" fill="url(#windowGroundGlow)" class="window-spill" />
+
+          <!-- Rising Chimney Smoke Wisps (#a78bfa) -->
+          <g transform="translate(86, 4)">
+            <circle class="smoke-puff" cx="0" cy="0" r="6" />
+            <circle class="smoke-puff" cx="2" cy="-2" r="7.5" />
+            <circle class="smoke-puff" cx="-1" cy="-1" r="6.5" />
+            <circle class="smoke-puff" cx="1" cy="-3" r="8" />
+            <circle class="smoke-puff" cx="0" cy="-1" r="7" />
+          </g>
+
+          <!-- Stone/Brick Chimney -->
+          <rect x="78" y="6" width="14" height="28" rx="1.5" fill="#131024" stroke="#6d28d9" stroke-opacity="0.45" stroke-width="1" />
+          <rect x="76" y="4" width="18" height="4" rx="1" fill="#1f183d" />
+
+          <!-- Cabin Main Body Silhouette -->
+          <polygon points="16,38 104,38 104,78 16,78" fill="#0e121f" />
+          <!-- Side Wall Depth Shade -->
+          <polygon points="74,38 104,38 104,78 74,78" fill="#17132e" />
+
+          <!-- Cabin Steep Pitched Roof with Lavender Rim Highlight -->
+          <polygon points="6,40 46,12 84,40" fill="#151229" />
+          <polygon points="46,12 84,40 112,38 76,12" fill="#1e173d" />
+          <!-- Roof Edge Rim Highlight -->
+          <polyline
+            points="6,40 46,12 76,12 112,38"
+            fill="none"
+            stroke="#a78bfa"
+            stroke-opacity="0.55"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <!-- Cabin Porch / Doorway -->
+          <rect x="28" y="52" width="13" height="26" rx="1.5" fill="#1a1530" stroke="#6d28d9" stroke-opacity="0.4" stroke-width="0.8" />
+          <!-- Tiny Golden Doorknob (#ffb703) -->
+          <circle cx="38" cy="65" r="1.2" fill="#ffb703" />
+
+          <!-- Glowing Warm Orange Windows (#ff7a18) -->
+          <!-- Front Main Window with Cross Panes -->
+          <g>
+            <rect x="50" y="49" width="16" height="15" rx="2" class="cabin-window" />
+            <line x1="58" y1="49" x2="58" y2="64" stroke="#111827" stroke-width="1.4" />
+            <line x1="50" y1="56.5" x2="66" y2="56.5" stroke="#111827" stroke-width="1.4" />
+          </g>
+
+          <!-- Side Cozy Window -->
+          <g>
+            <rect x="83" y="49" width="12" height="13" rx="1.5" class="cabin-window-alt" />
+            <line x1="89" y1="49" x2="89" y2="62" stroke="#111827" stroke-width="1.2" />
+          </g>
+
+          <!-- Attic Circular Gable Window -->
+          <circle cx="46" cy="28" r="4.2" class="cabin-window" />
+          <line x1="46" y1="23.8" x2="46" y2="32.2" stroke="#111827" stroke-width="1" />
+          <line x1="41.8" y1="28" x2="50.2" y2="28" stroke="#111827" stroke-width="1" />
+
+          <!-- Warm Lantern Hanging by Porch (#ffb703 / #ff7a18) -->
+          <circle cx="23" cy="53" r="2.2" fill="#ffb703" />
+          <circle cx="23" cy="53" r="6" fill="#ff7a18" fill-opacity="0.35" />
+        </g>
+
+        <!-- Foreground Pine Trees & Grass Blades Framing the Edges -->
+        <g fill="#090d16">
+          <!-- Left Foreground Pine -->
+          <polygon points="35,430 62,320 89,430" />
+          <polygon points="42,390 62,300 82,390" />
+          <polygon points="48,355 62,282 76,355" />
+
+          <polygon points="82,435 102,355 122,435" />
+          <polygon points="87,402 102,338 117,402" />
+
+          <!-- Right Foreground Pine -->
+          <polygon points="1310,420 1338,305 1366,420" />
+          <polygon points="1318,380 1338,285 1358,380" />
+          <polygon points="1360,425 1384,335 1408,425" />
+
+          <!-- Subtle Foreground Grass Tufts -->
+          <path d="M290,342 Q286,330 282,324 M293,342 Q294,328 298,322 M296,342 Q302,332 307,327" stroke="#090d16" stroke-width="2" fill="none" />
+          <path d="M540,340 Q536,328 532,322 M544,340 Q546,327 550,321" stroke="#090d16" stroke-width="2" fill="none" />
+          <path d="M980,382 Q975,368 970,362 M984,382 Q986,366 991,360 M988,382 Q994,370 1000,365" stroke="#090d16" stroke-width="2.2" fill="none" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Floating feather control from the supplied scene -->
+    <div class="hud-pill"><span class="hud-label">Hover or tap the moon to glow</span><button id="summonFeatherBtn" type="button" class="hud-button" title="Release a drifting peacock feather"><span aria-hidden="true">✦</span> Release Feather</button></div>
+    <!-- The existing quiz UI is layered over the supplied night-sky scene. -->
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">✦</span> Little Quiz Club
+        </div>
+        <div class="top-right">
+          <span class="sound-label" id="soundLabel">Starting music…</span
+          ><button
+            class="sound-btn"
+            id="soundToggle"
+            aria-label="Toggle background music"
+          >
+            ♫
+          </button>
+        </div>
+      </header>
+      <section class="screen active" id="introScreen">
+        <div class="intro">
+          <div>
+            <div class="eyebrow">A little curious? ✨</div>
+            <h1>Ready to give<br />your brain a <span>hug?</span></h1>
+            <p>
+              Hare Krishna Hare Krishna 
+              Krishna Krishna Hare Hare
+              Hare Ram Hare Ram 
+              Ram Ram Hare Hare
+            </p>
+            <div class="feature-row">
+              <span class="pill">✦ 20 questions</span
+              ><span class="pill">◷ 15 seconds each</span
+              ><span class="pill">♫ Optional music</span>
+            </div>
+            <p class="feather-instruction">When a peacock feather floats by, click it to begin ✨</p>
+          </div>
+          <div class="intro-art" aria-label="Pip the quiz avatar">
+            <div class="orb"></div>
+            <span class="spark one">✦</span><span class="spark two">✧</span>
+            <div class="avatar-wrap">
+              <div class="avatar">
+                <img
+                  id="avatarImageIntro"
+                  alt="Pip the quiz buddy"
+                  hidden
+                /><span class="avatar-emoji" id="avatarEmojiIntro" hidden></span>
+              </div>
+              <div class="cloud">Hare Krishna</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="screen" id="quizScreen">
+        <div class="quiz">
+          <div class="quiz-head">
+            <span class="eyebrow">Quick quiz time</span
+            ><span class="progress-label" id="progressLabel"
+              >Question 1 of 20</span
+            >
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="quiz-layout">
+            <aside class="side-avatar">
+              <div class="avatar">
+                <img
+                  id="avatarImageQuiz"
+                  alt="Pip the quiz buddy"
+                  hidden
+                /><span class="avatar-emoji" id="avatarEmojiQuiz" hidden></span>
+              </div>
+              <div class="cloud" id="speech">You’ve got this!</div>
+              <div>
+                <div class="timer" id="timer">15</div>
+                <div class="timer-caption">SECONDS LEFT</div>
+              </div>
+            </aside>
+            <div class="question-panel">
+              <h2 id="questionText"></h2>
+              <div class="answers" id="answers"></div>
+              <div class="feedback" id="feedback" aria-live="polite"></div>
+              <div class="next-row">
+                <button class="primary next-btn" id="nextBtn" disabled>
+                  Next question →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="screen" id="resultScreen">
+        <div class="result">
+          <div class="result-card">
+            <div class="result-icon" id="resultIcon">🎉</div>
+            <h2 id="resultTitle">Lovely work!</h2>
+            <p id="resultCopy">You made it through all 20 questions.</p>
+            <div class="score" id="score">0 <small>/ 20</small></div>
+            <div class="result-actions">
+              <button class="primary" id="againBtn">Play again</button
+              ><button class="secondary" id="homeBtn">Back to intro</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="footer">A tiny quiz made for curious minds</div>
+    </div>
+    </main>
+    <script>
+      // Edit these local file paths if you move or rename the avatar or soundtrack.
+      // Background music tries to autoplay on page load; browser autoplay rules may require the first tap.
+      const AVATAR_IMAGE = "bgRemoved.png";
+      const MUSIC_URL = "backgroundmucic.mp3";
+      const TICK_URL = "";
+      const questionBank = [
+        {
+          q: "Which planet is known as the Red Planet?",
+          a: ["Venus", "Mars", "Jupiter", "Mercury"],
+          c: 1,
+        },
+        {
+          q: "How many sides does a hexagon have?",
+          a: ["Five", "Six", "Seven", "Eight"],
+          c: 1,
+        },
+        {
+          q: "What is the largest ocean on Earth?",
+          a: [
+            "Atlantic Ocean",
+            "Indian Ocean",
+            "Pacific Ocean",
+            "Arctic Ocean",
+          ],
+          c: 2,
+        },
+        {
+          q: "Which animal is the tallest in the world?",
+          a: ["Elephant", "Giraffe", "Ostrich", "Camel"],
+          c: 1,
+        },
+        {
+          q: "What do bees collect from flowers to make honey?",
+          a: ["Dew", "Nectar", "Pollen only", "Sap"],
+          c: 1,
+        },
+        {
+          q: "Which instrument has black and white keys?",
+          a: ["Guitar", "Flute", "Piano", "Drum"],
+          c: 2,
+        },
+        {
+          q: "What is the freezing point of water in Celsius?",
+          a: ["0°", "10°", "32°", "100°"],
+          c: 0,
+        },
+        {
+          q: "Which bird is famous for its colorful tail feathers?",
+          a: ["Penguin", "Peacock", "Robin", "Swan"],
+          c: 1,
+        },
+        {
+          q: "How many colors are traditionally in a rainbow?",
+          a: ["Five", "Six", "Seven", "Eight"],
+          c: 2,
+        },
+        {
+          q: "What is the name of the fairy in Peter Pan?",
+          a: ["Cinderella", "Tinker Bell", "Wendy", "Thumbelina"],
+          c: 1,
+        },
+        {
+          q: "Which fruit is known for having its seeds on the outside?",
+          a: ["Raspberry", "Strawberry", "Blueberry", "Grape"],
+          c: 1,
+        },
+        {
+          q: "What is a baby frog called?",
+          a: ["Cygnet", "Tadpole", "Fawn", "Cub"],
+          c: 1,
+        },
+        {
+          q: "Which shape has three sides?",
+          a: ["Square", "Triangle", "Pentagon", "Circle"],
+          c: 1,
+        },
+        {
+          q: "What is the closest star to Earth?",
+          a: ["Sirius", "The Sun", "Polaris", "Proxima Centauri"],
+          c: 1,
+        },
+        {
+          q: "Which season comes after spring?",
+          a: ["Winter", "Autumn", "Summer", "Monsoon"],
+          c: 2,
+        },
+        {
+          q: "What is the main ingredient in guacamole?",
+          a: ["Cucumber", "Avocado", "Peas", "Spinach"],
+          c: 1,
+        },
+        {
+          q: "How many legs does a spider have?",
+          a: ["Six", "Eight", "Ten", "Twelve"],
+          c: 1,
+        },
+        {
+          q: "Which country is shaped like a boot?",
+          a: ["Greece", "Italy", "Portugal", "Norway"],
+          c: 1,
+        },
+        {
+          q: "What is the largest land animal?",
+          a: ["Polar bear", "Rhinoceros", "African elephant", "Hippopotamus"],
+          c: 2,
+        },
+        {
+          q: "Which month has 28 days in a common year?",
+          a: ["February", "April", "June", "All of them"],
+          c: 0,
+        },
+        {
+          q: "What do you call a group of stars forming a pattern?",
+          a: ["Galaxy", "Constellation", "Solar system", "Meteor"],
+          c: 1,
+        },
+        {
+          q: "Which part of a plant usually absorbs water?",
+          a: ["Flower", "Leaf", "Root", "Stem"],
+          c: 2,
+        },
+        {
+          q: "How many minutes are in one hour?",
+          a: ["30", "45", "60", "100"],
+          c: 2,
+        },
+        {
+          q: "Which animal is known for changing its colors?",
+          a: ["Chameleon", "Meerkat", "Koala", "Badger"],
+          c: 0,
+        },
+        {
+          q: "What is the biggest planet in our solar system?",
+          a: ["Saturn", "Neptune", "Earth", "Jupiter"],
+          c: 3,
+        },
+        {
+          q: "Which material is made from trees and used for writing?",
+          a: ["Glass", "Paper", "Cotton", "Clay"],
+          c: 1,
+        },
+        {
+          q: "What is the opposite direction of north?",
+          a: ["East", "West", "South", "Up"],
+          c: 2,
+        },
+        {
+          q: "Which sweet treat is traditionally made by bees?",
+          a: ["Maple syrup", "Honey", "Caramel", "Molasses"],
+          c: 1,
+        },
+        {
+          q: "How many wheels does a tricycle have?",
+          a: ["Two", "Three", "Four", "Five"],
+          c: 1,
+        },
+        {
+          q: "Which is a mammal that can fly?",
+          a: ["Penguin", "Bat", "Eagle", "Butterfly"],
+          c: 1,
+        },
+      ];
+      let questions = [],
+        index = 0,
+        score = 0,
+        timeLeft = 15,
+        timerId = null,
+        locked = false,
+        audioCtx = null,
+        musicOscillators = [],
+        musicGain = null,
+        musicPlaying = false,
+        musicStarting = false,
+        musicTimer = null;
+      const $ = (id) => document.getElementById(id);
+      const screens = [$("introScreen"), $("quizScreen"), $("resultScreen")];
+      function showScreen(screen) {
+        screens.forEach((s) => s.classList.remove("active"));
+        screen.classList.add("active");
+      }
+      function setAvatar() {
+        if (!AVATAR_IMAGE) return;
+        ["avatarImageIntro", "avatarImageQuiz"].forEach((id) => {
+          const img = $(id);
+          img.src = AVATAR_IMAGE;
+          img.hidden = false;
+          img.nextElementSibling.hidden = true;
+        });
+      }
+      setAvatar();
+      function audio() {
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function tone(freq = 800, duration = 0.07, volume = 0.045) {
+        const c = audio(),
+          o = c.createOscillator(),
+          g = c.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(volume, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start();
+        o.stop(c.currentTime + duration);
+      }
+      function tick() {
+        if (TICK_URL) {
+          const sound = new Audio(TICK_URL);
+          sound.volume = 0.45;
+          sound.play().catch(() => tone(900, 0.045, 0.025));
+        } else tone(900, 0.045, 0.025);
+      }
+      function startMusic() {
+        if (musicPlaying || musicStarting) return;
+        audio();
+        if (MUSIC_URL) {
+          musicStarting = true;
+          const music = new Audio(MUSIC_URL);
+          music.loop = true;
+          music.volume = 0.22;
+          window.musicAudio = music;
+          music.play().then(() => {
+            musicStarting = false;
+            musicPlaying = true;
+            $("soundLabel").textContent = "Sound is on";
+            $("soundToggle").textContent = "♫";
+          }).catch(() => {
+            musicStarting = false;
+            musicPlaying = false;
+            music.pause();
+            if (window.musicAudio === music) window.musicAudio = null;
+            $("soundLabel").textContent = "Tap to enable sound";
+            // Retry after a user gesture if the browser blocked autoplay.
+            const retry = () => startMusic();
+            window.addEventListener("pointerdown", retry, { once: true });
+            window.addEventListener("keydown", retry, { once: true });
+          });
+          return;
+        }
+
+        // Generated gentle tune remains as a fallback if the path is cleared.
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0.018;
+        musicGain.connect(audioCtx.destination);
+        musicOscillators = [261.63, 329.63, 392].map((hz, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = hz; g.gain.value = i === 0 ? 0.23 : 0.12;
+          o.connect(g); g.connect(musicGain); o.start();
+          return { o, g };
+        });
+        let step = 0;
+        musicTimer = setInterval(() => {
+          if (!musicGain) return;
+          const notes = [261.63, 329.63, 392, 493.88, 392, 329.63];
+          musicOscillators.forEach((x, i) => x.o.frequency.setTargetAtTime(notes[(step + i * 2) % notes.length], audioCtx.currentTime, 0.3));
+          step++;
+        }, 1100);
+        musicPlaying = true;
+        $("soundLabel").textContent = "Sound is on";
+        $("soundToggle").textContent = "♫";
+      }
+      function stopMusic() {
+        if (window.musicAudio) {
+          window.musicAudio.pause();
+          window.musicAudio.currentTime = 0;
+          window.musicAudio = null;
+        }
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        if (musicOscillators.length) {
+          musicOscillators.forEach((x) => {
+            try {
+              x.o.stop();
+            } catch {}
+          });
+          musicOscillators = [];
+          musicGain = null;
+        }
+        musicPlaying = false;
+        musicStarting = false;
+        $("soundLabel").textContent = "Sound is off";
+        $("soundToggle").textContent = "♫";
+      }
+      $("soundToggle").addEventListener("click", () =>
+        musicPlaying ? stopMusic() : startMusic(),
+      );
+      function startQuiz() {
+        audio();
+        if (!musicPlaying) startMusic();
+        questions = [...questionBank]
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 20);
+        index = 0;
+        score = 0;
+        showScreen($("quizScreen"));
+        renderQuestion();
+      }
+      function renderQuestion() {
+        clearInterval(timerId);
+        locked = false;
+        timeLeft = 15;
+        $("timer").textContent = timeLeft;
+        $("timer").classList.remove("low");
+        $("progressLabel").textContent = `Question ${index + 1} of 20`;
+        $("progressFill").style.width = `${(index / 20) * 100}%`;
+        $("questionText").textContent = questions[index].q;
+        $("speech").textContent = [
+          "You’ve got this!",
+          "Take your best guess!",
+          "I believe in you!",
+          "Ready? Here we go!",
+        ][index % 4];
+        $("feedback").textContent = "";
+        $("feedback").className = "feedback";
+        $("nextBtn").disabled = true;
+        $("nextBtn").textContent =
+          index === 19 ? "See my score →" : "Next question →";
+        const letters = ["A", "B", "C", "D"];
+        $("answers").innerHTML = "";
+        questions[index].a.forEach((answer, i) => {
+          const btn = document.createElement("button");
+          btn.className = "answer";
+          btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${answer}</span>`;
+          btn.addEventListener("click", () => choose(i));
+          $("answers").appendChild(btn);
+        });
+        timerId = setInterval(() => {
+          timeLeft--;
+          $("timer").textContent = timeLeft;
+          if (timeLeft <= 5) $("timer").classList.add("low");
+          if (timeLeft > 0) tick();
+          if (timeLeft <= 0) finishAnswer(null);
+        }, 1000);
+      }
+      function choose(choice) {
+        if (locked) return;
+        finishAnswer(choice);
+      }
+      function finishAnswer(choice) {
+        if (locked) return;
+        locked = true;
+        clearInterval(timerId);
+        const correct = questions[index].c;
+        const buttons = [...$("answers").children];
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          if (i === correct) b.classList.add("correct");
+          if (choice === i && i !== correct) b.classList.add("incorrect");
+        });
+        if (choice === correct) {
+          score++;
+          $("feedback").textContent = "That’s right! Lovely answer ✨";
+          $("feedback").classList.add("good");
+        } else if (choice === null) {
+          $("feedback").textContent =
+            `Time’s up! The answer was ${questions[index].a[correct]}.`;
+          $("feedback").classList.add("bad");
+        } else {
+          $("feedback").textContent =
+            `Not quite! The answer was ${questions[index].a[correct]}.`;
+          $("feedback").classList.add("bad");
+        }
+        $("speech").textContent =
+          choice === correct ? "Brilliant! 🎉" : "Good try! 💛";
+        $("progressFill").style.width = `${((index + 1) / 20) * 100}%`;
+        $("nextBtn").disabled = false;
+      }
+      function showResults() {
+        clearInterval(timerId);
+        stopMusic();
+        showScreen($("resultScreen"));
+        $("score").innerHTML = `${score} <small>/ 20</small>`;
+        const pct = score / 20;
+        if (pct >= 0.8) {
+          $("resultTitle").textContent = "You’re a quiz star!";
+          $("resultCopy").textContent =
+            "Amazing work! Pip is doing a happy dance for you.";
+          $("resultIcon").textContent = "🏆";
+        } else if (pct >= 0.5) {
+          $("resultTitle").textContent = "Lovely work!";
+          $("resultCopy").textContent =
+            "You’ve got a curious mind. Ready for another round?";
+          $("resultIcon").textContent = "🌟";
+        } else {
+          $("resultTitle").textContent = "Nice try!";
+          $("resultCopy").textContent =
+            "Every question is a chance to learn. Give it another go?";
+          $("resultIcon").textContent = "🌱";
+        }
+      }
+      $("nextBtn").addEventListener("click", () => {
+        if (!locked) return;
+        if (index < 19) {
+          index++;
+          renderQuestion();
+        } else showResults();
+      });
+      $("againBtn").addEventListener("click", () => {
+        if (musicPlaying) stopMusic();
+        startQuiz();
+      });
+      $("homeBtn").addEventListener("click", () => {
+        clearInterval(timerId);
+        showScreen($("introScreen"));
+      });
+      startMusic();
+    </script>
+    <script>
+      // Clicking a passing feather starts the quiz from the intro page only.
+      document.getElementById('featherLayer').addEventListener('click', (event) => {
+        if (event.target.closest('.peacock-feather-container') && document.getElementById('introScreen').classList.contains('active')) startQuiz();
+      });
+    </script>
+
+    <script>
+    /**
+     * Interactive Starry Night Scene Controller
+     * 1. Generates Gemini-shaped 4-pointed curved stars dynamically scaled to viewport.
+     * 2. Adapts landscape SVG framing on narrow portrait viewports so the cabin stays prominent.
+     * 3. Enables touch/tap glow support on the golden moon alongside desktop hover.
+     * 4. Periodically drifts an ornate SVG peacock feather with viewport-aware drift bounds.
+     */
+    (function () {
+      const starsLayer = document.getElementById('starsLayer');
+      const firefliesLayer = document.getElementById('firefliesLayer');
+      const featherLayer = document.getElementById('featherLayer');
+      const summonBtn = document.getElementById('summonFeatherBtn');
+      const moonEl = document.getElementById('moonInteractive');
+      const landscapeSvg = document.getElementById('landscapeSvg');
+      const cozyCabin = document.getElementById('cozyCabin');
+
+      const starColors = [
+        '#a78bfa', // Soft lavender starlight
+        '#ffb703', // Golden moon accent
+        '#ffffff', // Crisp starlight white
+        '#c4b5fd', // Pale violet-white
+        '#ff7a18'  // Rare warm amber spark
+      ];
+
+      /**
+       * Creates a 4-pointed curved Gemini sparkle SVG element
+       */
+      function createGeminiStarSVG(size, color, hasGlow) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', size);
+        svg.setAttribute('height', size);
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.style.overflow = 'visible';
+
+        if (hasGlow) {
+          svg.style.filter = `drop-shadow(0 0 ${Math.round(size * 0.45)}px ${color})`;
+        }
+
+        const path = document.createElementNS(ns, 'path');
+        // Iconic Gemini 4-pointed concave-curved sparkle path
+        path.setAttribute(
+          'd',
+          'M12 1C12.35 7.65 16.35 11.65 23 12C16.35 12.35 12.35 16.35 12 23C11.65 16.35 7.65 12.35 1 12C7.65 11.65 11.65 7.65 12 1Z'
+        );
+        path.setAttribute('fill', color);
+
+        svg.appendChild(path);
+        return svg;
+      }
+
+      /**
+       * Populates the night sky with responsive Gemini stars
+       */
+      function populateStars() {
+        starsLayer.innerHTML = '';
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isMobile = vw < 600;
+        const isShortLandscape = vh < 500 && vw > vh;
+
+        // Scale star density cleanly to screen area
+        const areaFactor = Math.min(1.25, Math.max(0.45, (vw * vh) / (1440 * 900)));
+        const starCount = Math.round((isMobile ? 44 : 82) * areaFactor);
+
+        // Calculate actual moon bounding box in viewport % to prevent star overlap
+        const moonRect = moonEl.getBoundingClientRect();
+        const moonLeftPct = (moonRect.left / vw) * 100 - 2;
+        const moonRightPct = (moonRect.right / vw) * 100 + 2;
+        const moonTopPct = (moonRect.top / vh) * 100 - 2;
+        const moonBottomPct = (moonRect.bottom / vh) * 100 + 2;
+
+        // Keep stars above the hillside horizon
+        const maxSkyY = isShortLandscape ? 46 : isMobile ? 56 : 64;
+
+        for (let i = 0; i < starCount; i++) {
+          const starWrap = document.createElement('div');
+          starWrap.className = 'gemini-star';
+
+          const x = Math.random() * 96 + 2;
+          const y = Math.pow(Math.random(), 1.15) * maxSkyY + 2;
+
+          // Skip stars that collide with the moon's live bounding box
+          if (x > moonLeftPct && x < moonRightPct && y > moonTopPct && y < moonBottomPct) {
+            continue;
+          }
+
+          const baseMin = isMobile ? 5 : 6;
+          const heroBase = isMobile ? 11 : 14;
+          const size = Math.random() < 0.22
+            ? Math.floor(Math.random() * 8) + heroBase // Larger hero Gemini stars
+            : Math.floor(Math.random() * 6) + baseMin; // Delicate distant stars
+
+          // Weighted color selection
+          const rand = Math.random();
+          let color = starColors[2];
+          if (rand < 0.38) color = starColors[0];      // #a78bfa
+          else if (rand < 0.68) color = starColors[1]; // #ffb703
+          else if (rand < 0.92) color = starColors[2]; // #ffffff
+          else color = starColors[4];                  // #ff7a18
+
+          const duration = (Math.random() * 3.5 + 2.6).toFixed(2) + 's';
+          const delay = (Math.random() * 5).toFixed(2) + 's';
+          const minOpacity = (Math.random() * 0.25 + 0.15).toFixed(2);
+
+          starWrap.style.left = `${x}vw`;
+          starWrap.style.top = `${y}vh`;
+          starWrap.style.setProperty('--duration', duration);
+          starWrap.style.setProperty('--delay', delay);
+          starWrap.style.setProperty('--min-opacity', minOpacity);
+
+          const svg = createGeminiStarSVG(size, color, size >= (isMobile ? 9 : 11));
+          starWrap.appendChild(svg);
+          starsLayer.appendChild(starWrap);
+        }
+      }
+
+      /**
+       * Adjusts SVG viewBox and cabin framing so narrow portrait screens
+       * showcase the cabin cleanly without excessive horizontal cropping.
+       */
+      function updateResponsiveLandscape() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isPortraitPhone = vw < 600 && vh > vw;
+
+        if (isPortraitPhone) {
+          // Focus the viewBox around the cabin & rolling hill crest on narrow phones
+          landscapeSvg.setAttribute('viewBox', '190 35 660 485');
+          cozyCabin.setAttribute('transform', 'translate(390, 260) scale(1.12)');
+        } else if (vw < 900) {
+          // Tablet / medium framing
+          landscapeSvg.setAttribute('viewBox', '120 15 1080 505');
+          cozyCabin.setAttribute('transform', 'translate(385, 262) scale(1.05)');
+        } else {
+          // Full widescreen desktop framing
+          landscapeSvg.setAttribute('viewBox', '0 0 1440 520');
+          cozyCabin.setAttribute('transform', 'translate(380, 262)');
+        }
+      }
+
+      /**
+       * Creates subtle glowing fireflies around the hills & cabin
+       */
+      function populateFireflies() {
+        firefliesLayer.innerHTML = '';
+        const count = window.innerWidth < 600 ? 6 : 12;
+
+        for (let i = 0; i < count; i++) {
+          const ff = document.createElement('div');
+          ff.className = 'firefly';
+          ff.style.left = `${Math.random() * 88 + 6}vw`;
+          ff.style.bottom = `${Math.random() * 24 + 6}dvh`;
+          ff.style.setProperty('--ff-dur', `${(Math.random() * 6 + 7).toFixed(1)}s`);
+          ff.style.setProperty('--ff-delay', `${(Math.random() * 6).toFixed(1)}s`);
+          firefliesLayer.appendChild(ff);
+        }
+      }
+
+      /**
+       * Builds the detailed SVG Peacock Feather matching the theme palette
+       * (#6d28d9, #a78bfa, #ffb703, #ff7a18, plus iridescent teal eye)
+       */
+      function buildPeacockFeatherSVG() {
+        return '<img class="peacock-feather-sway" src="Feather.svg" alt="Peacock feather">';
+      }
+
+      /**
+       * Spawns a single floating peacock feather that drifts gracefully across the screen
+       */
+      function spawnPeacockFeather() {
+        // Limit concurrent feathers so the scene stays serene
+        if (featherLayer.childElementCount >= 2) return;
+
+        const isMobile = window.innerWidth < 600;
+        const container = document.createElement('div');
+        container.className = 'peacock-feather-container';
+
+        // Constrain starting & horizontal drift distances on mobile so feathers stay on-screen
+        const startX = isMobile
+          ? Math.floor(Math.random() * 44) + 8   // 8vw to 52vw on mobile
+          : Math.floor(Math.random() * 48) + 6;  // 6vw to 54vw on desktop
+        const driftX = isMobile
+          ? Math.floor(Math.random() * 18) + 12  // +12vw to +30vw gentle drift on mobile
+          : Math.floor(Math.random() * 26) + 24; // +24vw to +50vw diagonal drift on desktop
+        const glideDur = (Math.random() * 5 + (isMobile ? 15 : 17)).toFixed(1) + 's';
+
+        container.style.setProperty('--start-x', `${startX}vw`);
+        container.style.setProperty('--drift-x', `${driftX}vw`);
+        container.style.setProperty('--glide-dur', glideDur);
+
+        container.innerHTML = buildPeacockFeatherSVG();
+        featherLayer.appendChild(container);
+
+        container.addEventListener('animationend', () => {
+          container.remove();
+        });
+      }
+
+      // Enable touch/tap glow toggle on mobile devices for the moon
+      let moonGlowTimeout;
+      moonEl.addEventListener('click', () => {
+        moonEl.classList.add('is-glowing');
+        clearTimeout(moonGlowTimeout);
+        moonGlowTimeout = setTimeout(() => {
+          moonEl.classList.remove('is-glowing');
+        }, 2200);
+      });
+
+      // Initialize sky & landscape elements
+      updateResponsiveLandscape();
+      populateStars();
+      populateFireflies();
+
+      // Spawn an initial feather shortly after page load so the user sees the effect,
+      // then continue periodically at gentle intervals.
+      setTimeout(spawnPeacockFeather, 2200);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          spawnPeacockFeather();
+        }
+      }, 15000);
+
+      // Manual trigger button for immediate preview
+      summonBtn.addEventListener('click', () => {
+        spawnPeacockFeather();
+      });
+
+      // Responsive recalculation on resize and device orientation change
+      let resizeTimer;
+      function handleViewportChange() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          updateResponsiveLandscape();
+          populateStars();
+          populateFireflies();
+        }, 200);
+      }
+
+      window.addEventListener('resize', handleViewportChange);
+      window.addEventListener('orientationchange', handleViewportChange);
+    })();
+    </script>
+  </body>
+</html>
