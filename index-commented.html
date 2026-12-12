@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#111827" />
     <title>Little Quiz Club · Mystic Night Sky</title>
     <style>
@@ -15,7 +15,7 @@
        #ff7a18 - Warm Orange Cabin Window & Chimney Glow
        ========================================================================== */
     :root {
-      --bg-sky: #111827; 
+      --bg-sky: #111827;
       --purple-deep: #6d28d9;
       --lavender-glow: #a78bfa;
       --gold-moon: #ffb703;
@@ -1012,8 +1012,8 @@
       /* Integration overrides: full-screen source scene with the quiz layered over it. */
       html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 0; overflow: hidden; background: #111827; }
       body { display: block; color: #fff5df; font-family: "Inter", sans-serif; }
-      .sky-canvas { position: fixed; inset: 0; z-index: 0; display: grid; place-items: center; width: 100%; height: 100vh; height: 100dvh; min-height: 100dvh; }
-      .app { z-index: 10; width: 100%; min-height: 100dvh; border: 0; border-radius: 0; background: transparent; color: #fff5df; box-shadow: none; backdrop-filter: none; overflow: visible; }
+      .sky-canvas { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100vh; height: 100dvh; min-height: 100dvh; }
+      .app { position: relative; z-index: 10; width: 100%; min-height: 100vh; min-height: 100dvh; border: 0; border-radius: 0; background: transparent; color: #fff5df; box-shadow: none; backdrop-filter: none; overflow: visible; }
       .topbar { border-color: #a78bfa33; background: transparent; }
       .brand { color: #fff5df; font-family: "Inter", sans-serif; }
       .brand-mark { color: #111827; background: #ffb703; }
@@ -1054,16 +1054,46 @@
       .hud-button { min-height: 36px; padding: 7px 14px; border: 0; border-radius: 999px; color: #ffb703; background: #6d28d9; cursor: pointer; }
       .hud-button:hover { background: #5520ae; }
       @media (max-width: 700px) {
-        body { padding: 0; }
-        .app { width: 100%; min-height: 100dvh; border-radius: 0; }
-        .intro { min-height: 0; padding: 28px 20px; }
-        .intro-art { height: 230px; }
-        .intro-art .avatar { width: 148px; height: 148px; }
-        .intro-art .avatar-emoji { font-size: 80px; }
-        .quiz { min-height: 0; padding: 24px 18px 36px; }
-        .quiz-layout { grid-template-columns: 1fr; gap: 18px; }
-        .result { min-height: 0; padding: 50px 24px; }
-        .hud-label { display: none; }.hud-pill { padding: 5px; }
+        /* iPhone Safari: use the visible small viewport and start at its top edge. */
+        html, body { height: 100%; min-height: 100%; overflow: hidden; }
+        .sky-canvas { height: 100vh; height: 100svh; min-height: 100svh; }
+        .app { width: 100%; height: 100%; min-height: 100vh; min-height: 100svh; border-radius: 0; }
+        .topbar {
+          height: auto;
+          min-height: calc(58px + env(safe-area-inset-top, 0px));
+          padding-top: env(safe-area-inset-top, 0px);
+          padding-left: max(16px, env(safe-area-inset-left, 0px));
+          padding-right: max(16px, env(safe-area-inset-right, 0px));
+        }
+        .intro {
+          min-height: calc(100svh - 58px - env(safe-area-inset-top, 0px));
+          padding: 8px max(18px, env(safe-area-inset-left, 0px)) 12px;
+          grid-template-columns: 1fr;
+          align-content: center;
+          gap: 0;
+          text-align: center;
+        }
+        .intro-art { height: clamp(112px, 19svh, 158px); grid-row: 1; }
+        .intro-art .avatar { width: clamp(104px, 28vw, 132px); height: clamp(104px, 28vw, 132px); }
+        .intro-art .cloud { top: 4px; right: -75px; font-size: 11px; }
+        .intro h1 { margin: 8px 0; font-size: clamp(36px, 10vw, 48px); line-height: 1; }
+        .intro-copy p { margin: 8px auto; font-size: 14px; line-height: 1.45; }
+        .feature-row { justify-content: center; gap: 6px; margin: 10px 0; }
+        .pill { padding: 6px 9px; font-size: 10px; }
+        .feather-instruction { margin: 6px auto !important; font-size: 11px !important; }
+        .quiz { min-height: 0; padding: 16px max(18px, env(safe-area-inset-left, 0px)) 26px; }
+        .quiz-layout { grid-template-columns: 1fr; gap: 14px; }
+        .quiz-head { gap: 8px; }
+        .side-avatar { padding: 0; }
+        .question-panel h2 { margin-bottom: 14px; font-size: clamp(21px, 6vw, 26px); }
+        .answers { gap: 8px; }
+        .answer { min-height: 44px; padding: 9px 11px; font-size: 14px; }
+        .feedback { margin-top: 8px; }
+        .next-row { margin-top: 5px; }
+        .result { min-height: calc(100svh - 58px - env(safe-area-inset-top, 0px)); padding: 30px 20px; }
+        .result h2 { font-size: 30px; }
+        .hud-label { display: none; }
+        .hud-pill { right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding: 5px; }
       }
     </style>
   </head>
